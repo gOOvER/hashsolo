@@ -1,8 +1,9 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ClientStatisticsService } from '../ORM/client-statistics/client-statistics.service';
 import { ClientService } from '../ORM/client/client.service';
+import { PoolHistoryService } from '../ORM/pool-history/pool-history.service';
 import { RpcBlockService } from '../ORM/rpc-block/rpc-block.service';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
         private readonly clientService: ClientService,
         private readonly dataSource: DataSource,
         private readonly rpcBlockService: RpcBlockService,
+        @Optional() private readonly poolHistoryService?: PoolHistoryService,
     ) {
 
     }
@@ -36,8 +38,12 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
 
             // Clear stale active client sessions left behind by a previous process/container restart.
             await this.clientService.deleteAll();
+            await this.rollupHistorySafe();
 
             this.maintenanceTimers.push(
+                setInterval(async () => {
+                    await this.rollupHistorySafe();
+                }, 1000 * 60 * 5),
                 setInterval(async () => {
                     await this.deleteOldStatistics();
                 }, 1000 * 60 * 60),
@@ -61,8 +67,22 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
         this.maintenanceTimers = [];
     }
 
+    private async rollupHistorySafe() {
+        if (!this.poolHistoryService) {
+            return;
+        }
+        try {
+            const userAgents = await this.clientService.getUserAgents();
+            const activeWorkers = userAgents.reduce((acc, ua) => acc + (parseInt(ua.count, 10) || 0), 0);
+            await this.poolHistoryService.rollupFromStatistics(activeWorkers);
+        } catch (err: any) {
+            console.error('Failed to roll up pool history:', err?.message ?? err);
+        }
+    }
+
     private async deleteOldStatistics() {
         console.log('Deleting statistics');
+        await this.rollupHistorySafe();
 
         const deletedStatistics = await this.clientStatisticsService.deleteOldStatistics();
         console.log(`Deleted ${deletedStatistics.affected} old statistics`);

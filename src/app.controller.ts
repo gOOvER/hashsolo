@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Controller, Get, Header, Headers, Inject, MessageEvent, Optional, Sse, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Header, Headers, Inject, MessageEvent, Optional, Query, Sse, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
 import { readFileSync } from 'fs';
@@ -22,6 +22,7 @@ import { AddressSettingsService } from './ORM/address-settings/address-settings.
 import { BlocksService } from './ORM/blocks/blocks.service';
 import { ClientStatisticsService } from './ORM/client-statistics/client-statistics.service';
 import { ClientService } from './ORM/client/client.service';
+import { PoolHistoryService } from './ORM/pool-history/pool-history.service';
 import { BitcoinRpcService } from './services/bitcoin-rpc.service';
 import { poolMetrics } from './services/pool-metrics.util';
 import { isAuthorizedMetricsRequest } from './services/stratum-rate-limit.util';
@@ -41,6 +42,7 @@ export class AppController {
     private readonly bitcoinRpcService: BitcoinRpcService,
     private readonly addressSettingsService: AddressSettingsService,
     @Optional() private readonly stratumV2Service?: StratumV2Service,
+    @Optional() private readonly poolHistoryService?: PoolHistoryService,
   ) { }
 
   @Get('info')
@@ -132,6 +134,37 @@ export class AppController {
 
     await this.cacheManager.set(CACHE_KEY, data, 15 * 1000);
     return data;
+  }
+
+  @Get('info/history')
+  public async infoHistory(@Query('range') range?: string) {
+    if (!this.poolHistoryService) {
+      return {
+        range: '24h',
+        totals: {
+          totalHashes: 0,
+          totalDifficulty: 0,
+          totalAcceptedShares: 0,
+          totalRejectedShares: 0,
+          acceptanceRatePercent: 100,
+          sharesPerMinute: 0,
+          peakWorkers: 0,
+          since: null,
+        },
+        series: [],
+      };
+    }
+
+    const normalized = this.poolHistoryService.normalizeRange(range);
+    const cacheKey = `SITE_HISTORY_${normalized}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+
+    const history = await this.poolHistoryService.getHistory(normalized);
+    await this.cacheManager.set(cacheKey, history, 30 * 1000);
+    return history;
   }
 
   @Get('pool')

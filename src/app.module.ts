@@ -27,6 +27,7 @@ import { TelegramService } from './services/telegram.service';
 import { ExternalSharesService } from './services/external-shares.service';
 import { ExternalShareController } from './controllers/external-share/external-share.controller';
 import { ExternalSharesModule } from './ORM/external-shares/external-shares.module';
+import { PoolHistoryModule } from './ORM/pool-history/pool-history.module';
 
 const ORMModules = [
     ClientStatisticsModule,
@@ -36,7 +37,8 @@ const ORMModules = [
     DiscordSubscriptionsModule,
     BlocksModule,
     RpcBlocksModule,
-    ExternalSharesModule
+    ExternalSharesModule,
+    PoolHistoryModule
 ]
 
 @Module({
