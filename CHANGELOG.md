@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Added native long-term pool history storage (`PoolHistoryEntity`, `PoolHistoryService`, `PoolHistoryModule`) with 5-minute & pre-cleanup hourly SQLite rollups and `GET /api/info/history?range=24h|7d|30d|all` returning all-time hashes, accepted/rejected shares, acceptance rate, shares/min, and worker-count history.
 
 ### Changed
+- Updated `axios` (`1.22.0`), `typeorm` (`1.1.4`), `eslint` (`10.16.0`), `eslint-config-prettier` (`10.1.9`), `minimatch` (`11.0.10`), and `@nestjs/schematics` (`12.0.17`).
 - Updated `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-fastify`, and `@nestjs/testing` to `12.6.3` and `@typescript-eslint/eslint-plugin` to `8.74.0`.
 
 ### Fixed
