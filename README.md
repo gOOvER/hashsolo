@@ -61,6 +61,7 @@ Because upstream has become largely unmaintained with outdated dependencies and 
   - `GET /api/info/next-block-reward`: Live `coinbasevalue` (`rewardSats`, `subsidySats`, `feeSats`, `height`) from the current block template.
   - `GET /api/info/miners`: Live list of all active connected miner sessions (device, worker, masked address, session ID, hashrate, best difficulty, timestamps).
   - `GET /api/info/accounting`: Live Solo Mining metrics (best difficulty, total/1h/10m credited work, and 10m/1h hashrates).
+  - `GET /api/info/history?range=24h|7d|30d|all`: Native long-term pool history (5-minute & hourly SQLite rollups for hashrate, accepted/rejected shares, acceptance rate, shares/min, and worker counts).
   - `GET /api/metrics` & `GET /metrics`: Prometheus text exposition endpoint (including `hashsolo_stratum_v2_enabled`, `hashsolo_stratum_v2_miners_connected`, and `hashsolo_best_difficulty`) for Grafana/Prometheus monitoring.
   - `GET /api/info`: Includes dynamic `fee`, `version`, `network`, and active `sv2.poolAuthorityPublicKey`.
 - **Dynamic Fee Reporting:** `/api/info` and `/api/pool` expose `fee` dynamically (`1.5` when `DEV_FEE_ADDRESS` is configured for miners `>= 50 TH/s`, `0` otherwise).

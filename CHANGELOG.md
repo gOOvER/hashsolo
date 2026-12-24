@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-24
 
 ### Added
 - Added native long-term pool history storage (`PoolHistoryEntity`, `PoolHistoryService`, `PoolHistoryModule`) with 5-minute & pre-cleanup hourly SQLite rollups and `GET /api/info/history?range=24h|7d|30d|all` returning all-time hashes, accepted/rejected shares, acceptance rate, shares/min, and worker-count history.
