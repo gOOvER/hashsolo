@@ -12,9 +12,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - Updated `axios` (`1.22.0`), `typeorm` (`1.1.4`), `eslint` (`10.16.0`), `eslint-config-prettier` (`10.1.9`), `minimatch` (`11.0.10`), and `@nestjs/schematics` (`12.0.17`).
 - Updated `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-fastify`, and `@nestjs/testing` to `12.6.3` and `@typescript-eslint/eslint-plugin` to `8.74.0`.
+- Updated `@nestjs/platform-fastify` (`12.7.2`), `@nestjs/cli` (`12.0.15`), `@types/node` (`26.6.12`), `@typescript-eslint/eslint-plugin` & `@typescript-eslint/parser` (`8.76.0`), `eslint` (`10.17.0`), `eslint-config-prettier` (`10.2.0`), and `prettier` (`3.10.3`).
 
 ### Fixed
 - Read `GET /api/info` `version` dynamically from `package.json` (`APP_VERSION`) in `AppController` instead of a hardcoded string.
+
+### Security
+- Resolved `semver` ReDoS advisory (`GHSA-rfgr-cjwv-66j6`) via lockfile update (`npm audit` = 0 vulnerabilities).
 
 ## [1.3.0] - 2026-11-23
 
